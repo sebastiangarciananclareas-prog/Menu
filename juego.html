@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Ahorcado Pro</title>
+
+<style>
+body {
+    font-family: Arial;
+    text-align: center;
+    background: #f2f2f2;
+}
+
+#ahorcado {
+    font-size: 20px;
+    white-space: pre;
+    margin: 20px;
+}
+
+.letras button {
+    margin: 2px;
+    padding: 6px;
+}
+</style>
+</head>
+
+<body>
+
+<h2>🎮 Ahorcado Pro</h2>
+
+<div id="ahorcado"></div>
+
+<p id="palabra"></p>
+<p>Intentos: <span id="intentos">6</span></p>
+
+<div class="letras" id="letras"></div>
+
+<p id="resultado"></p>
+
+<button onclick="reiniciar()">Reiniciar</button>
+<button onclick="logout()">Cerrar sesión</button>
+
+<script>
+
+// 🔐 Protección
+if (localStorage.getItem("logueado") !== "true") {
+    window.location.href = "login.html";
+}
+
+// Logout
+function logout() {
+    localStorage.removeItem("logueado");
+    window.location.href = "login.html";
+}
+
+// 🧠 Palabras variadas
+let palabras = [
+    "perro","gato","elefante","leon","tigre",
+    "colombia","mexico","argentina","peru","chile",
+    "pizza","hamburguesa","arroz","pasta","helado",
+    "futbol","tenis","baloncesto","natacion",
+    "musica","cine","arte","historia"
+];
+
+// 🎭 Dibujos del ahorcado
+let estados = [
+` 
+ +---+
+ |   |
+     |
+     |
+     |
+     |
+=========`,
+` 
+ +---+
+ |   |
+ O   |
+     |
+     |
+     |
+=========`,
+` 
+ +---+
+ |   |
+ O   |
+ |   |
+     |
+     |
+=========`,
+` 
+ +---+
+ |   |
+ O   |
+/|   |
+     |
+     |
+=========`,
+` 
+ +---+
+ |   |
+ O   |
+/|\\  |
+     |
+     |
+=========`,
+` 
+ +---+
+ |   |
+ O   |
+/|\\  |
+/    |
+     |
+=========`,
+` 
+ +---+
+ |   |
+ O   |
+/|\\  |
+/ \\  |
+     |
+=========`
+];
+
+let palabraSecreta = "";
+let palabraOculta = [];
+let intentos = 6;
+
+function iniciarJuego() {
+    palabraSecreta = palabras[Math.floor(Math.random() * palabras.length)];
+    palabraOculta = Array(palabraSecreta.length).fill("_");
+    intentos = 6;
+
+    document.getElementById("intentos").innerText = intentos;
+    document.getElementById("resultado").innerText = "";
+
+    actualizarPalabra();
+    crearLetras();
+    dibujar();
+}
+
+function actualizarPalabra() {
+    document.getElementById("palabra").innerText = palabraOculta.join(" ");
+}
+
+function crearLetras() {
+    let contenedor = document.getElementById("letras");
+    contenedor.innerHTML = "";
+
+    let abecedario = "abcdefghijklmnopqrstuvwxyz";
+
+    for (let letra of abecedario) {
+        let btn = document.createElement("button");
+        btn.innerText = letra;
+        btn.onclick = () => seleccionarLetra(letra, btn);
+        contenedor.appendChild(btn);
+    }
+}
+
+function seleccionarLetra(letra, boton) {
+    boton.disabled = true;
+
+    if (palabraSecreta.includes(letra)) {
+        for (let i = 0; i < palabraSecreta.length; i++) {
+            if (palabraSecreta[i] === letra) {
+                palabraOculta[i] = letra;
+            }
+        }
+    } else {
+        intentos--;
+        document.getElementById("intentos").innerText = intentos;
+        dibujar();
+    }
+
+    actualizarPalabra();
+    verificarFin();
+}
+
+function dibujar() {
+    let indice = 6 - intentos;
+    document.getElementById("ahorcado").innerText = estados[indice];
+}
+
+function verificarFin() {
+    if (!palabraOculta.includes("_")) {
+        document.getElementById("resultado").innerText = "🎉 ¡Ganaste!";
+        desactivarLetras();
+    }
+
+    if (intentos <= 0) {
+        document.getElementById("resultado").innerText = "💀 Perdiste. Era: " + palabraSecreta;
+        desactivarLetras();
+    }
+}
+
+function desactivarLetras() {
+    let botones = document.querySelectorAll(".letras button");
+    botones.forEach(btn => btn.disabled = true);
+}
+
+function reiniciar() {
+    iniciarJuego();
+}
+
+// Iniciar automáticamente
+iniciarJuego();
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Menú</title>
+
+<style>
+body {
+    font-family: Arial;
+    background: #f2f2f2;
+    text-align: center;
+}
+
+.box {
+    background: white;
+    padding: 30px;
+    border-radius: 10px;
+    display: inline-block;
+    margin-top: 100px;
+}
+
+button {
+    display: block;
+    margin: 10px auto;
+    padding: 12px;
+    width: 250px;
+    background: #007BFF;
+    color: white;
+    border: none;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #0056b3;
+}
+</style>
+</head>
+
+<body>
+
+<div class="box">
+    <h2>📋 Menú Principal</h2>
+
+    <button onclick="irJuego()">🎮 Ir al Juego</button>
+    <button onclick="irHoja()">📄 Ver Hoja de Vida</button>
+    <button onclick="irPagina()">🌐 Página Favorita</button>
+
+    <hr>
+
+    <button onclick="logout()">🚪 Cerrar sesión</button>
+</div>
+
+<script>
+
+// Protección
+if (localStorage.getItem("logueado") !== "true") {
+    window.location.href = "login.html";
+}
+
+function irJuego() {
+    window.location.href = "juego.html";
+}
+
+function irHoja() {
+    window.location.href = "Hoja_vida.html";
+}
+
+function irPagina() {
+    window.open("https://www.tiktok.com/", "_blank");
+}
+
+function logout() {
+    localStorage.removeItem("logueado");
+    window.location.href = "login.html";
+}
+
+</script>
+
+</body>
+</html>
